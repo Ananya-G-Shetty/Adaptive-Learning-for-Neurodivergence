@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - NeuroLearn{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <header class="dashboard-header">
+        <div class="welcome-section">
+            <h1>Welcome back, {{ user.username }}!</h1>
+            <p>Your learning profile: <span class="profile-badge {{ user.preferences.profile_type }}">{{ user.preferences.profile_type|title }}</span></p>
+        </div>
+        <div class="quick-actions">
+            <a href="{{ url_for('settings') }}" class="btn btn-secondary">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M10 12.5C11.3807 12.5 12.5 11.3807 12.5 10C12.5 8.61929 11.3807 7.5 10 7.5C8.61929 7.5 7.5 8.61929 7.5 10C7.5 11.3807 8.61929 12.5 10 12.5Z" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M16.1667 10C16.1667 10.4167 16.125 10.8333 16.0417 11.2083L17.9583 12.7083C18.125 12.8333 18.1667 13.0833 18.0417 13.2917L16.2083 16.4583C16.0833 16.6667 15.8333 16.75 15.5833 16.6667L13.375 15.7917C12.7083 16.2917 11.9583 16.6667 11.125 16.9167L10.8333 19.25C10.7917 19.4583 10.625 19.625 10.375 19.625H6.70833C6.45833 19.625 6.29167 19.4583 6.25 19.25L5.95833 16.9167C5.125 16.6667 4.375 16.2917 3.70833 15.7917L1.5 16.6667C1.29167 16.75 1.04167 16.6667 0.916667 16.4583L-0.916667 13.2917C-1.04167 13.0833 -1 12.8333 -0.833333 12.7083L1.08333 11.2083C1 10.8333 0.958333 10.4167 0.958333 10C0.958333 9.58333 1 9.16667 1.08333 8.79167L-0.833333 7.29167C-1 7.16667 -1.04167 6.91667 -0.916667 6.70833L0.916667 3.54167C1.04167 3.33333 1.29167 3.25 1.5 3.33333L3.70833 4.20833C4.375 3.70833 5.125 3.33333 5.95833 3.08333L6.25 0.75C6.29167 0.541667 6.45833 0.375 6.70833 0.375H10.375C10.625 0.375 10.7917 0.541667 10.8333 0.75L11.125 3.08333C11.9583 3.33333 12.7083 3.70833 13.375 4.20833L15.5833 3.33333C15.7917 3.25 16.0417 3.33333 16.1667 3.54167L18 6.70833C18.125 6.91667 18.0833 7.16667 17.9167 7.29167L16 8.79167C16.0833 9.16667 16.125 9.58333 16.125 10H16.1667Z" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+                Adjust Settings
+            </a>
+        </div>
+    </header>
+
+    <form action="/upload" method="POST" enctype="multipart/form-data">
+    
+        <label>Upload your notes (PDF or document):</label><br><br>
+
+        <input type="file" name="file" required>
+
+        <br><br>
+
+        <button type="submit">Upload Notes</button>
+
+    </form>
+
+    <section class="stats-section">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 19.5V4.5C4 3.67 4.67 3 5.5 3H18.5C19.33 3 20 3.67 20 4.5V19.5C20 20.33 19.33 21 18.5 21H5.5C4.67 21 4 20.33 4 19.5Z" stroke="currentColor" stroke-width="2"/>
+                    <path d="M8 7H16M8 11H16M8 15H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <span class="stat-value">{{ contents|length }}</span>
+                <span class="stat-label">Available Lessons</span>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 7V12L15 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <span class="stat-value">{{ user.preferences.break_interval }} min</span>
+                <span class="stat-label">Break Interval</span>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <span class="stat-value">{{ progress.values()|list|select('>', 99)|list|length }}</span>
+                <span class="stat-label">Completed</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <div class="section-header">
+            <h2>Your Learning Content</h2>
+            <p>Select a lesson to start learning with your personalized settings</p>
+        </div>
+        
+        <div class="content-grid">
+            {% for content in contents %}
+            <div class="content-card">
+                <div class="content-category">{{ content.category }}</div>
+                <h3 class="content-title">{{ content.title }}</h3>
+                <div class="content-meta">
+                    <span class="difficulty">
+                        {% for i in range(content.difficulty_level) %}
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                            <circle cx="6" cy="6" r="5"/>
+                        </svg>
+                        {% endfor %}
+                        {% for i in range(5 - content.difficulty_level) %}
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor">
+                            <circle cx="6" cy="6" r="5"/>
+                        </svg>
+                        {% endfor %}
+                        <span>Level {{ content.difficulty_level }}</span>
+                    </span>
+                </div>
+                <div class="content-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ progress.get(content.id, 0) }}%"></div>
+                    </div>
+                    <span class="progress-text">{{ progress.get(content.id, 0)|int }}% complete</span>
+                </div>
+                <a href="{{ url_for('learn', content_id=content.id) }}" class="btn btn-primary btn-block">
+                    {% if progress.get(content.id, 0) > 0 and progress.get(content.id, 0) < 100 %}
+                    Continue Learning
+                    {% elif progress.get(content.id, 0) >= 100 %}
+                    Review Again
+                    {% else %}
+                    Start Learning
+                    {% endif %}
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

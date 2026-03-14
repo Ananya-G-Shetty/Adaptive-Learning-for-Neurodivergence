@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings - NeuroLearn{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <header class="settings-header">
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M16 10H4M4 10L10 4M4 10L10 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to Dashboard
+        </a>
+        <h1>Learning Preferences</h1>
+        <p>Customize your learning experience to match your needs</p>
+    </header>
+
+    <form id="settings-form" class="settings-form">
+        <!-- Profile Selection -->
+        <section class="settings-section">
+            <h2>Learning Profile</h2>
+            <p class="section-description">Select a preset profile or customize your own settings</p>
+            
+            <div class="profile-cards">
+                <label class="profile-card">
+                    <input type="radio" name="profile_type" value="dyslexia" {% if preferences.profile_type == 'dyslexia' %}checked{% endif %}>
+                    <div class="profile-card-content">
+                        <div class="profile-icon dyslexia">
+                            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                                <path d="M4 8H28M4 16H20M4 24H24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <h3>Dyslexia Support</h3>
+                        <p>Optimized fonts, spacing, and visual aids</p>
+                    </div>
+                </label>
+                
+                <label class="profile-card">
+                    <input type="radio" name="profile_type" value="adhd" {% if preferences.profile_type == 'adhd' %}checked{% endif %}>
+                    <div class="profile-card-content">
+                        <div class="profile-icon adhd">
+                            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                                <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="2"/>
+                                <path d="M16 8V16L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <h3>ADHD Focus</h3>
+                        <p>Focus mode, breaks, and reduced distractions</p>
+                    </div>
+                </label>
+                
+                <label class="profile-card">
+                    <input type="radio" name="profile_type" value="custom" {% if preferences.profile_type == 'custom' or preferences.profile_type == 'standard' %}checked{% endif %}>
+                    <div class="profile-card-content">
+                        <div class="profile-icon custom">
+                            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                                <path d="M16 4L28 10V22L16 28L4 22V10L16 4Z" stroke="currentColor" stroke-width="2"/>
+                                <circle cx="16" cy="16" r="4" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <h3>Custom</h3>
+                        <p>Create your own personalized settings</p>
+                    </div>
+                </label>
+            </div>
+        </section>
+
+        <!-- Typography Settings -->
+        <section class="settings-section">
+            <h2>Typography</h2>
+            <p class="section-description">Adjust text appearance for comfortable reading</p>
+            
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label for="font_family">Font Family</label>
+                    <select name="font_family" id="font_family">
+                        <option value="OpenDyslexic" {% if preferences.font_family == 'OpenDyslexic' %}selected{% endif %}>OpenDyslexic (Recommended for Dyslexia)</option>
+                        <option value="Lexend" {% if preferences.font_family == 'Lexend' %}selected{% endif %}>Lexend (Easy Reading)</option>
+                        <option value="Arial" {% if preferences.font_family == 'Arial' %}selected{% endif %}>Arial (Clean)</option>
+                        <option value="Verdana" {% if preferences.font_family == 'Verdana' %}selected{% endif %}>Verdana (Wide)</option>
+                        <option value="Comic Sans MS" {% if preferences.font_family == 'Comic Sans MS' %}selected{% endif %}>Comic Sans (Informal)</option>
+                    </select>
+                </div>
+                
+                <div class="setting-item">
+                    <label for="font_size">Font Size: <span id="font_size_display">{{ preferences.font_size }}px</span></label>
+                    <input type="range" name="font_size" id="font_size" min="14" max="32" value="{{ preferences.font_size }}" class="slider">
+                </div>
+                
+                <div class="setting-item">
+                    <label for="line_height">Line Height: <span id="line_height_display">{{ preferences.line_height }}</span></label>
+                    <input type="range" name="line_height" id="line_height" min="1.2" max="3" step="0.1" value="{{ preferences.line_height }}" class="slider">
+                </div>
+                
+                <div class="setting-item">
+                    <label for="letter_spacing">Letter Spacing: <span id="letter_spacing_display">{{ preferences.letter_spacing }}em</span></label>
+                    <input type="range" name="letter_spacing" id="letter_spacing" min="0" max="0.3" step="0.01" value="{{ preferences.letter_spacing }}" class="slider">
+                </div>
+                
+                <div class="setting-item">
+                    <label for="word_spacing">Word Spacing: <span id="word_spacing_display">{{ preferences.word_spacing }}em</span></label>
+                    <input type="range" name="word_spacing" id="word_spacing" min="0" max="0.5" step="0.02" value="{{ preferences.word_spacing }}" class="slider">
+                </div>
+            </div>
+            
+            <!-- Typography Preview -->
+            <div class="typography-preview" id="typography-preview">
+                <p>The quick brown fox jumps over the lazy dog. This sample text shows how your reading content will appear with the current settings.</p>
+            </div>
+        </section>
+
+        <!-- Color & Theme Settings -->
+        <section class="settings-section">
+            <h2>Colors & Theme</h2>
+            <p class="section-description">Choose colors that reduce visual stress</p>
+            
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label>Theme Mode</label>
+                    <div class="theme-selector">
+                        <label class="theme-option">
+                            <input type="radio" name="theme_mode" value="warm" {% if preferences.theme_mode == 'warm' %}checked{% endif %}>
+                            <span class="theme-swatch warm">
+                                <span class="theme-name">Warm</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <input type="radio" name="theme_mode" value="cool" {% if preferences.theme_mode == 'cool' %}checked{% endif %}>
+                            <span class="theme-swatch cool">
+                                <span class="theme-name">Cool</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <input type="radio" name="theme_mode" value="dark" {% if preferences.theme_mode == 'dark' %}checked{% endif %}>
+                            <span class="theme-swatch dark">
+                                <span class="theme-name">Dark</span>
+                            </span>
+                        </label>
+                        <label class="theme-option">
+                            <input type="radio" name="theme_mode" value="high-contrast" {% if preferences.theme_mode == 'high-contrast' %}checked{% endif %}>
+                            <span class="theme-swatch high-contrast">
+                                <span class="theme-name">High Contrast</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <label for="background_color">Custom Background</label>
+                    <div class="color-input-wrapper">
+                        <input type="color" name="background_color" id="background_color" value="{{ preferences.background_color }}">
+                        <input type="text" value="{{ preferences.background_color }}" id="background_color_text" class="color-text">
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <label for="text_color">Custom Text Color</label>
+                    <div class="color-input-wrapper">
+                        <input type="color" name="text_color" id="text_color" value="{{ preferences.text_color }}">
+                        <input type="text" value="{{ preferences.text_color }}" id="text_color_text" class="color-text">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reading Settings -->
+        <section class="settings-section">
+            <h2>Reading Experience</h2>
+            <p class="section-description">Control how content is presented</p>
+            
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label for="reading_speed">Reading Speed: <span id="reading_speed_display">{{ preferences.reading_speed }} WPM</span></label>
+                    <input type="range" name="reading_speed" id="reading_speed" min="100" max="400" step="10" value="{{ preferences.reading_speed }}" class="slider">
+                </div>
+                
+                <div class="setting-item">
+                    <label for="chunk_size">Content Chunk Size: <span id="chunk_size_display">{{ preferences.chunk_size }} sentences</span></label>
+                    <input type="range" name="chunk_size" id="chunk_size" min="1" max="10" value="{{ preferences.chunk_size }}" class="slider">
+                </div>
+            </div>
+            
+            <div class="toggle-grid">
+                <label class="toggle-setting">
+                    <input type="checkbox" name="show_reading_guide" {% if preferences.show_reading_guide %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    <div class="toggle-text">
+                        <strong>Reading Guide</strong>
+                        <span>Highlight line being read</span>
+                    </div>
+                </label>
+                
+                <label class="toggle-setting">
+                    <input type="checkbox" name="dyslexia_ruler" {% if preferences.dyslexia_ruler %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    <div class="toggle-text">
+                        <strong>Reading Ruler</strong>
+                        <span>Movable ruler to track lines</span>
+                    </div>
+                </label>
+                
+                <label class="toggle-setting">
+                    <input type="checkbox" name="syllable_highlighting" {% if preferences.syllable_highlighting %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    <div class="toggle-text">
+                        <strong>Syllable Highlighting</strong>
+                        <span>Highlight syllables in words</span>
+                    </div>
+                </label>
+                
+                <label class="toggle-setting">
+                    <input type="checkbox" name="text_to_speech" {% if preferences.text_to_speech %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    <div class="toggle-text">
+                        <strong>Text-to-Speech</strong>
+                        <span>Listen to content being read</span>
+                    </div>
+                </label>
+                
+                <label class="toggle-setting">
+                    <input type="checkbox" name="auto_scroll" {% if preferences.auto_scroll %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    <div class="toggle-text">
+                        <strong>Auto Scroll</strong>
+                        <span>Automatic content scrolling</span>
+                    </div>
+                </label>
+            </div>
+        </section>
+
+        <!-- Focus & ADHD Settings -->
+        <section class="settings-section">
+            <h2>Focus & Attention</h2>
+            <p class="section-description">Settings to help maintain concentration</p>
+            
+            <div class="toggle-grid">
+                <label class="toggle-setting">
+                    <input type="checkbox" name="focus_mode" {% if preferences.focus_mode %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    <div class="toggle-text">
+                        <strong>Focus Mode</strong>
+                        <span>Hide distractions while reading</span>
+                    </div>
+                </label>
+                
+                <label class="toggle-setting">
+                    <input type="checkbox" name="reduce_animations" {% if preferences.reduce_animations %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    <div class="toggle-text">
+                        <strong>Reduce Animations</strong>
+                        <span>Minimize moving elements</span>
+                    </div>
+                </label>
+                
+                <label class="toggle-setting">
+                    <input type="checkbox" name="show_progress_bar" {% if preferences.show_progress_bar %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    <div class="toggle-text">
+                        <strong>Progress Bar</strong>
+                        <span>Show reading progress</span>
+                    </div>
+                </label>
+                
+                <label class="toggle-setting">
+                    <input type="checkbox" name="break_reminders" {% if preferences.break_reminders %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    <div class="toggle-text">
+                        <strong>Break Reminders</strong>
+                        <span>Remind to take breaks</span>
+                    </div>
+                </label>
+            </div>
+            
+            <div class="settings-grid" style="margin-top: 1.5rem;">
+                <div class="setting-item">
+                    <label for="break_interval">Break Interval: <span id="break_interval_display">{{ preferences.break_interval }} minutes</span></label>
+                    <input type="range" name="break_interval" id="break_interval" min="5" max="60" step="5" value="{{ preferences.break_interval }}" class="slider">
+                </div>
+            </div>
+        </section>
+
+        <!-- Save Button -->
+        <div class="settings-actions">
+            <button type="button" class="btn btn-secondary" id="reset-defaults">Reset to Profile Defaults</button>
+            <button type="submit" class="btn btn-primary btn-large">
+                <span class="btn-text">Save All Settings</span>
+                <span class="btn-loading" hidden>
+                    <svg class="spinner" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 70"/>
+                    </svg>
+                </span>
+            </button>
+        </div>
+        
+        <div class="save-message" id="save-message" hidden>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M16.6666 5L7.49998 14.1667L3.33331 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Settings saved successfully!
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

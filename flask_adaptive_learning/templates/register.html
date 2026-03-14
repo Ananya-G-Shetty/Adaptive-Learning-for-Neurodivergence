@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}Get Started - NeuroLearn{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-header">
+            <h1>Create Your Account</h1>
+            <p>Let's set up your personalized learning experience</p>
+        </div>
+        
+        <form id="register-form" class="auth-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        required 
+                        autocomplete="username"
+                        placeholder="Choose a username"
+                        minlength="3"
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        required 
+                        autocomplete="email"
+                        placeholder="your@email.com"
+                    >
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    required 
+                    autocomplete="new-password"
+                    placeholder="Create a password (min. 6 characters)"
+                    minlength="6"
+                >
+            </div>
+            
+            <div class="form-group">
+                <label>Choose Your Learning Profile</label>
+                <p class="form-hint">Select the profile that best matches your needs. You can customize everything later.</p>
+                
+                <div class="profile-selector">
+                    <label class="profile-option">
+                        <input type="radio" name="profile_type" value="dyslexia">
+                        <div class="profile-option-content">
+                            <div class="profile-option-icon dyslexia-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M3 6H21M3 12H15M3 18H18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div class="profile-option-text">
+                                <strong>Dyslexia Support</strong>
+                                <span>Special fonts, spacing, and reading guides</span>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="profile-option">
+                        <input type="radio" name="profile_type" value="adhd">
+                        <div class="profile-option-content">
+                            <div class="profile-option-icon adhd-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M12 6V12L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div class="profile-option-text">
+                                <strong>ADHD Focus</strong>
+                                <span>Focus mode, breaks, and distraction control</span>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="profile-option">
+                        <input type="radio" name="profile_type" value="standard" checked>
+                        <div class="profile-option-content">
+                            <div class="profile-option-icon standard-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                            </div>
+                            <div class="profile-option-text">
+                                <strong>Standard</strong>
+                                <span>Start with defaults, customize as needed</span>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-error" id="form-error"></div>
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                <span class="btn-text">Create Account</span>
+                <span class="btn-loading" hidden>
+                    <svg class="spinner" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 70"/>
+                    </svg>
+                </span>
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const form = e.target;
+    const btn = form.querySelector('button[type="submit"]');
+    const btnText = btn.querySelector('.btn-text');
+    const btnLoading = btn.querySelector('.btn-loading');
+    const errorDiv = document.getElementById('form-error');
+    
+    // Show loading
+    btn.disabled = true;
+    btnText.hidden = true;
+    btnLoading.hidden = false;
+    errorDiv.textContent = '';
+    
+    try {
+        const response = await fetch('/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                username: form.username.value,
+                email: form.email.value,
+                password: form.password.value,
+                profile_type: form.profile_type.value
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            window.location.href = data.redirect;
+        } else {
+            errorDiv.textContent = data.message || 'Registration failed. Please try again.';
+        }
+    } catch (error) {
+        errorDiv.textContent = 'An error occurred. Please try again.';
+    } finally {
+        btn.disabled = false;
+        btnText.hidden = false;
+        btnLoading.hidden = true;
+    }
+});
+</script>
+{% endblock %}

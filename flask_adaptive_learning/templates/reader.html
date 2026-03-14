@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Document Reader</title>
+<link href="https://fonts.cdnfonts.com/css/open-dyslexic" rel="stylesheet">
+<style>
+
+body{
+font-family: Arial;
+background:#f4f6f9;
+padding:40px;
+}
+
+.controls{
+margin-bottom:20px;
+}
+
+#content{
+font-size:18px;
+line-height:1.6;
+max-width:800px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Uploaded Notes</h2>
+
+<div class="controls">
+
+<button onclick="increaseFont()">A+</button>
+<button onclick="decreaseFont()">A-</button>
+<button onclick="dyslexiaFont()">Dyslexia Font</button>
+<button onclick="darkMode()">Dark Mode</button>
+
+<div id="content" style="white-space: pre-line; font-size:18px; line-height:1.8; max-width:900px;">
+    {{ content }}
+</div>
+
+<script>
+
+function increaseFont(){
+let el=document.getElementById("content");
+let size=window.getComputedStyle(el).fontSize;
+el.style.fontSize=(parseFloat(size)+2)+"px";
+}
+
+function decreaseFont(){
+let el=document.getElementById("content");
+let size=window.getComputedStyle(el).fontSize;
+el.style.fontSize=(parseFloat(size)-2)+"px";
+}
+
+function dyslexiaFont(){
+document.getElementById("content").style.fontFamily="'OpenDyslexic', Arial, sans-serif";
+}
+
+function darkMode(){
+document.body.style.background="#111";
+document.body.style.color="white";
+}
+
+</script>
+
+</body>
+</html>

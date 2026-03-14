@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ content.title }} - NeuroLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --reading-font: '{{ preferences.font_family }}', sans-serif;
+        --reading-size: {{ preferences.font_size }}px;
+        --reading-line-height: {{ preferences.line_height }};
+        --reading-letter-spacing: {{ preferences.letter_spacing }}em;
+        --reading-word-spacing: {{ preferences.word_spacing }}em;
+        --reading-bg: {{ preferences.background_color }};
+        --reading-text: {{ preferences.text_color }};
+        --reading-highlight: {{ preferences.highlight_color }};
+    }
+</style>
+{% endblock %}
+
+{% block body_class %}learn-page {% if preferences.focus_mode %}focus-mode{% endif %} {% if preferences.reduce_animations %}reduce-motion{% endif %} theme-{{ preferences.theme_mode }}{% endblock %}
+
+{% block content %}
+<div class="learn-container">
+    <!-- Reading Progress Bar -->
+    {% if preferences.show_progress_bar %}
+    <div class="reading-progress-bar">
+        <div class="reading-progress-fill" id="reading-progress"></div>
+    </div>
+    {% endif %}
+
+    <!-- Learning Header -->
+    <header class="learn-header">
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M16 10H4M4 10L10 4M4 10L10 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to Dashboard
+        </a>
+        <div class="learn-meta">
+            <span class="category-tag">{{ content.category }}</span>
+            <h1>{{ content.title }}</h1>
+        </div>
+    </header>
+
+    <!-- Control Panel -->
+    <aside class="control-panel" id="control-panel">
+        <button class="panel-toggle" id="panel-toggle" aria-label="Toggle settings panel">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="2"/>
+            </svg>
+        </button>
+        
+        <div class="panel-content" id="panel-content">
+            <h3>Reading Controls</h3>
+            
+            <div class="control-group">
+                <label for="font-size-slider">Text Size: <span id="font-size-value">{{ preferences.font_size }}px</span></label>
+                <input type="range" id="font-size-slider" min="14" max="32" value="{{ preferences.font_size }}" class="slider">
+            </div>
+            
+            <div class="control-group">
+                <label for="line-height-slider">Line Spacing: <span id="line-height-value">{{ preferences.line_height }}</span></label>
+                <input type="range" id="line-height-slider" min="1.2" max="3" step="0.1" value="{{ preferences.line_height }}" class="slider">
+            </div>
+            
+            <div class="control-group">
+                <label for="letter-spacing-slider">Letter Spacing: <span id="letter-spacing-value">{{ preferences.letter_spacing }}em</span></label>
+                <input type="range" id="letter-spacing-slider" min="0" max="0.3" step="0.01" value="{{ preferences.letter_spacing }}" class="slider">
+            </div>
+            
+            <div class="control-group">
+                <label>Theme</label>
+                <div class="theme-options">
+                    <button class="theme-btn {% if preferences.theme_mode == 'warm' %}active{% endif %}" data-theme="warm" title="Warm">
+                        <span class="theme-preview warm"></span>
+                    </button>
+                    <button class="theme-btn {% if preferences.theme_mode == 'cool' %}active{% endif %}" data-theme="cool" title="Cool">
+                        <span class="theme-preview cool"></span>
+                    </button>
+                    <button class="theme-btn {% if preferences.theme_mode == 'dark' %}active{% endif %}" data-theme="dark" title="Dark">
+                        <span class="theme-preview dark"></span>
+                    </button>
+                    <button class="theme-btn {% if preferences.theme_mode == 'high-contrast' %}active{% endif %}" data-theme="high-contrast" title="High Contrast">
+                        <span class="theme-preview high-contrast"></span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label class="toggle-label">
+                    <input type="checkbox" id="reading-guide-toggle" {% if preferences.show_reading_guide %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    Reading Guide
+                </label>
+            </div>
+            
+            <div class="control-group">
+                <label class="toggle-label">
+                    <input type="checkbox" id="focus-mode-toggle" {% if preferences.focus_mode %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    Focus Mode
+                </label>
+            </div>
+            
+            <div class="control-group">
+                <label class="toggle-label">
+                    <input type="checkbox" id="tts-toggle" {% if preferences.text_to_speech %}checked{% endif %}>
+                    <span class="toggle-switch"></span>
+                    Text-to-Speech
+                </label>
+            </div>
+            
+            <div class="control-group">
+                <label>Content Mode</label>
+                <div class="content-mode-btns">
+                    <button class="mode-btn active" id="simplified-mode-btn">Simplified</button>
+                    <button class="mode-btn" id="original-mode-btn">Original</button>
+                </div>
+            </div>
+            
+            <button class="btn btn-secondary btn-block" id="save-settings-btn">Save Settings</button>
+        </div>
+    </aside>
+
+    <!-- Reading Area -->
+    <article class="reading-area" id="reading-area">
+        <div class="reading-content" id="reading-content">
+            <!-- Content will be chunked by JavaScript -->
+            <div class="content-chunks" id="content-chunks">
+                <!-- Simplified content by default -->
+            </div>
+        </div>
+        
+        {% if preferences.dyslexia_ruler %}
+        <div class="reading-ruler" id="reading-ruler"></div>
+        {% endif %}
+    </article>
+
+    <!-- Navigation -->
+    <nav class="learn-navigation">
+        <button class="nav-btn" id="prev-chunk" disabled>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M16 10H4M4 10L10 4M4 10L10 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Previous
+        </button>
+        
+        <div class="chunk-indicator">
+            <span id="current-chunk">1</span> / <span id="total-chunks">1</span>
+        </div>
+        
+        <button class="nav-btn" id="next-chunk">
+            Next
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M4 10H16M16 10L10 4M16 10L10 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+    </nav>
+
+    <!-- TTS Controls -->
+    <div class="tts-controls" id="tts-controls" hidden>
+        <button class="tts-btn" id="tts-play">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <polygon points="5,3 19,12 5,21" fill="currentColor"/>
+            </svg>
+        </button>
+        <button class="tts-btn" id="tts-pause" hidden>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <rect x="6" y="4" width="4" height="16" fill="currentColor"/>
+                <rect x="14" y="4" width="4" height="16" fill="currentColor"/>
+            </svg>
+        </button>
+        <input type="range" id="tts-speed" min="0.5" max="2" step="0.1" value="1" class="slider tts-slider">
+        <span id="tts-speed-label">1x</span>
+    </div>
+
+    <!-- Break Reminder Modal -->
+    <div class="modal" id="break-modal" hidden>
+        <div class="modal-content">
+            <div class="modal-icon">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="3"/>
+                    <path d="M24 14V24L30 28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h2>Time for a Break!</h2>
+            <p>You've been learning for {{ preferences.break_interval }} minutes. Taking short breaks helps your brain process information better.</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="skip-break">Continue Learning</button>
+                <button class="btn btn-primary" id="take-break">Take 5-Minute Break</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden content data -->
+<script type="application/json" id="content-data">
+{
+    "id": {{ content.id }},
+    "original": {{ content.original_content|tojson }},
+    "simplified": {{ content.simplified_content|tojson if content.simplified_content else content.original_content|tojson }},
+    "chunkSize": {{ preferences.chunk_size }},
+    "breakInterval": {{ preferences.break_interval }},
+    "breakReminders": {{ 'true' if preferences.break_reminders else 'false' }}
+}
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/learn.js') }}"></script>
+{% endblock %}
